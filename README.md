@@ -1,6 +1,6 @@
-# Skill 访谈间
+# Skillhub
 
-通过职业访谈，把工作经验整理成 Agent 可用的 `SKILL.md`。
+通过职业访谈，把工作经验整理成 Agent 可用的 `SKILL.md`文件。
 
 ## 本地运行
 
