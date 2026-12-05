@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f7f8f4">
+  <title>Skill 访谈间</title>
+  <meta name="description" content="通过逐轮职业访谈，把工作经验变成 Agent 可以使用的 Skill。">
+  <link rel="stylesheet" href="/style.css">
+  <script type="module" src="/app.js"></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <a class="wordmark" href="./"><span class="brand-icon" aria-hidden="true"><i></i><i></i><i></i><i></i></span>Skill 访谈间</a>
+      <span class="edition">网页 Demo</span>
+    </div>
+  </header>
+  <main class="container">
+    <section class="intro" aria-labelledby="title">
+      <div>
+        <h1 id="title">把工作经验，<br><span>变成可用的 Skill</span></h1>
+        <p>选一个职业，聊聊你怎么做事。AI 会接着你的回答追问，再把方法整理成 Agent 能使用的文件。</p>
+      </div>
+      <div class="intro-note"><span class="intro-note-icon" aria-hidden="true">↳</span><span>每轮一问<br><strong>最多 10 问</strong></span></div>
+    </section>
+    <div class="workspace">
+      <section class="surface setup" aria-labelledby="setup-title">
+        <header class="panel-heading">
+          <div class="icon-tile" aria-hidden="true">≡</div>
+          <div><h2 id="setup-title">访谈设置</h2><p>选择模型与职业</p></div>
+        </header>
+        <form id="setup-form" autocomplete="off">
+          <fieldset id="configuration">
+            <legend>模型服务</legend>
+            <div class="providers">
+              <label class="provider"><input type="radio" name="provider" value="deepseek" checked><span>DeepSeek</span></label>
+              <label class="provider"><input type="radio" name="provider" value="openai"><span>OpenAI</span></label>
+            </div>
+            <p id="model-hint" class="field-hint model-hint"></p>
+            <div id="key-field" class="field">
+              <label for="api-key">API Key</label>
+              <div class="key-wrap"><input id="api-key" type="password" placeholder="粘贴 API Key" autocomplete="new-password" autocapitalize="none" spellcheck="false" maxlength="512" required><button class="text-button key-toggle" type="button" id="toggle-key" aria-controls="api-key">显示</button></div>
+              <p class="field-hint">本应用不会保存你的 API Key。</p>
+            </div>
+            <div class="field job-field">
+              <label for="role">职业</label>
+              <div class="select-wrap"><select id="role">
+                <option value="电商售后客服">电商售后客服</option>
+                <option value="产品经理">产品经理</option>
+                <option value="运营专员">运营专员</option>
+                <option value="软件工程师">软件工程师</option>
+                <option value="项目经理">项目经理</option>
+                <option value="行政助理">行政助理</option>
+                <option value="custom">填写其他职业</option>
+              </select></div>
+              <input id="custom-role" hidden type="text" aria-label="职业名称" placeholder="填写职业名称" maxlength="60">
+            </div>
+            <button class="button primary start" id="start-button" type="submit">开始采访</button>
+          </fieldset>
+          <button id="example-toggle" class="text-button example-toggle" type="button">没有 Key？试用示例模式</button>
+          <p id="setup-error" class="error" role="alert" hidden></p>
+        </form>
+      </section>
+
+      <section class="surface interview" aria-labelledby="panel-title">
+        <header class="panel-heading interview-heading">
+          <div class="icon-tile chat-icon" aria-hidden="true"><span></span></div>
+          <div class="panel-heading-text"><h2 id="panel-title">AI 职业访谈</h2><p id="interview-subtitle">根据你的回答逐轮追问</p></div>
+          <span id="status-badge" class="status-badge">未开始</span>
+        </header>
+        <div id="welcome" class="welcome">
+          <div class="welcome-art" aria-hidden="true">
+            <div class="art-lines"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+            <div class="art-card"><i></i><i></i><i></i><i></i></div>
+            <span class="art-spark">✦</span>
+          </div>
+          <h3>准备好聊聊你的工作了吗？</h3>
+          <p>从一件你经常做的事开始。<br>可以谈谈你怎么判断、怎么处理例外。</p>
+        </div>
+        <div id="active" class="active" hidden>
+          <div class="progress-row"><span id="progress-label"></span><progress id="progress" max="10" value="0" aria-label="访谈进度"></progress></div>
+          <div id="transcript" class="transcript" role="log" aria-label="访谈记录" tabindex="0"></div>
+          <p id="interview-error" class="error interview-error" role="alert" hidden></p>
+          <form id="answer-form" class="answer-form">
+            <label class="sr-only" for="answer">你的回答</label>
+            <textarea id="answer" rows="3" maxlength="2000" placeholder="写下你的做法，可以举一个真实的例子…" required></textarea>
+            <div class="answer-actions"><button type="button" id="fill-example" class="text-button" hidden>填入示例回答</button><button type="button" id="finish" class="text-button" hidden>结束并生成 Skill</button><button id="send-button" class="button primary" type="submit">发送回答</button></div>
+          </form>
+        </div>
+        <p id="busy-status" class="busy-status" role="status" hidden></p>
+        <section id="result" class="result" aria-labelledby="result-title" hidden>
+          <h3 id="result-title">你的 Skill 已生成</h3>
+          <p id="result-note"></p>
+          <pre id="preview" tabindex="0" aria-label="SKILL.md 内容预览"></pre>
+          <div class="result-actions"><button class="button primary" id="download-zip" type="button">下载 Skill 包</button><button class="button secondary" id="download-md" type="button">下载 SKILL.md</button></div>
+          <p class="field-hint" id="installation"></p>
+        </section>
+        <div class="panel-footer"><span><span class="file-icon" aria-hidden="true">▤</span> 导出为 Agent Skills</span><button id="reset" class="text-button" type="button" hidden>重新开始</button></div>
+      </section>
+    </div>
+  </main>
+</body>
+</html>
