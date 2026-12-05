@@ -1,0 +1,7 @@
+{
+  "name": "skill-interview-demo",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=22" },
+  "scripts": { "dev": "node scripts/dev.mjs" }
+}
